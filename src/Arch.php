@@ -38,9 +38,12 @@ final class Arch
 
     public static function noDebugCalls(string $namespace = 'App'): void
     {
-        arch('nodus: no debug calls in application code')
-            ->expect(self::DEBUG_FUNCTIONS)
-            ->not->toBeUsedIn($namespace);
+        // One test per function: negated on an array, Pest only fails when every entry is used.
+        foreach (self::DEBUG_FUNCTIONS as $function) {
+            arch("nodus: no {$function}() in application code")
+                ->expect($function)
+                ->not->toBeUsedIn($namespace);
+        }
     }
 
     public static function strictTypes(string $namespace = 'App'): void
