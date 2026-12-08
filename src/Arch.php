@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nodus\DevTools;
 
+use Composer\InstalledVersions;
 use Nodus\DevTools\Analysis\NamespaceCasing;
 
 /**
@@ -80,12 +81,11 @@ final class Arch
         arch()->preset()->security()->ignoring($ignoring);
     }
 
+    /** Composer's root package path; base_path() fails while a test file is still being collected. */
     private static function basePath(): string
     {
-        if (function_exists('base_path')) {
-            return base_path();
-        }
+        $root = realpath(InstalledVersions::getRootPackage()['install_path']);
 
-        return getcwd() ?: '.';
+        return $root !== false ? $root : (getcwd() ?: '.');
     }
 }
