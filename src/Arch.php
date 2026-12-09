@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nodus\DevTools;
 
+use Composer\InstalledVersions;
 use Nodus\DevTools\Analysis\NamespaceCasing;
 
 /**
@@ -37,9 +38,12 @@ final class Arch
 
     public static function noDebugCalls(string $namespace = 'App'): void
     {
-        arch('nodus: no debug calls in application code')
-            ->expect(self::DEBUG_FUNCTIONS)
-            ->not->toBeUsedIn($namespace);
+        // One test per function: negated on an array, Pest only fails when every entry is used.
+        foreach (self::DEBUG_FUNCTIONS as $function) {
+            arch("nodus: no {$function}() in application code")
+                ->expect($function)
+                ->not->toBeUsedIn($namespace);
+        }
     }
 
     public static function strictTypes(string $namespace = 'App'): void
@@ -80,12 +84,11 @@ final class Arch
         arch()->preset()->security()->ignoring($ignoring);
     }
 
+    /** Composer's root package path; base_path() fails while a test file is still being collected. */
     private static function basePath(): string
     {
-        if (function_exists('base_path')) {
-            return base_path();
-        }
+        $root = realpath(InstalledVersions::getRootPackage()['install_path']);
 
-        return getcwd() ?: '.';
+        return $root !== false ? $root : (getcwd() ?: '.');
     }
 }
