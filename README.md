@@ -208,6 +208,20 @@ filesystem. `Nodus\DevTools\Analysis\NamespaceCasing` therefore reads the source
 instead, and also flags imports whose root segment differs only in case
 (`use app\Models\User;`).
 
+### Agent guidelines (Laravel Boost)
+
+The Nodus coding standard ships as a Boost guideline in
+`resources/boost/guidelines/core.md`. List the package once in the project's
+`boost.json` and Boost merges it into the generated `CLAUDE.md`/`AGENTS.md`:
+
+```json
+{ "packages": ["nodus-it/dev-tools"] }
+```
+
+`artisan boost:update` (usually a `post-update-cmd`) then picks up every new
+version of the guideline with the package update; no copied fragments to keep
+in sync.
+
 ## `app:setup`
 
 `composer app:setup` (or `nd setup`) gets a freshly cloned project running —
